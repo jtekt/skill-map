@@ -52,6 +52,13 @@ apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: ${APPLICATION_NAME}
+  annotations:
+    gethomepage.dev/enabled: "true"
+    gethomepage.dev/name: Skill Map
+    gethomepage.dev/icon: mdi-school
+    gethomepage.dev/group: ソフトウェア開発・DevOps
+    gethomepage.dev/pod-selector: app=${APPLICATION_NAME}
+
 spec:
   ingressClassName: jtektrnd-net
   rules:
