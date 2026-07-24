@@ -196,7 +196,7 @@ const handleResize = () => {
 
 function createGraph() {
   if (!props.nodes || props.nodes.length === 0) return;
-
+  const { recommended } = route.query;
   const width = window.innerWidth;
   const height = window.innerHeight - 110;
 
@@ -316,7 +316,12 @@ function createGraph() {
     .attr(
       "transform",
       (d) => `translate(-${d.importance / 2} -${d.importance / 2})`,
-    );
+    )
+    .style("opacity", (n: any) => {
+      if (recommended && JSON.parse(recommended as string) === false) return 1;
+      else if (n.recommended) return 1;
+      else return 0.3;
+    });
 
   const skillText = skillNode.value
     .append("text")
