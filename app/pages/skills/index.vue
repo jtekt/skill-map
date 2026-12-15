@@ -40,7 +40,7 @@
           </div>
 
           <!-- Add Skill -->
-          <div class="me-2">
+          <div v-if="isAdmin" class="me-2">
             <SkillForm
               :dialog-data="{
                 size: 'small',
@@ -84,6 +84,7 @@ const toast = useToast();
 const router = useRouter();
 const { t } = useLocale();
 const search = ref("");
+const isAdmin = useIsAdmin();
 
 const doAdd = async (data: any) => {
   $fetch("/api/skills", {

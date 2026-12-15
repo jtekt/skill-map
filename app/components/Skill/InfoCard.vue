@@ -5,30 +5,32 @@
 
       <v-spacer></v-spacer>
 
-      <v-tooltip :text="$t('skill_info.update_skill')" location="bottom">
-        <template v-slot:activator="{ props }">
-          <v-btn
-            @click="$emit('update:skill', skill)"
-            icon="mdi-content-save"
-            variant="text"
-            v-bind="props"
-            color="success"
-            :disabled="!isChanged"
-          />
-        </template>
-      </v-tooltip>
+      <template v-if="isAdmin">
+        <v-tooltip :text="$t('skill_info.update_skill')" location="bottom">
+          <template v-slot:activator="{ props }">
+            <v-btn
+              @click="$emit('update:skill', skill)"
+              icon="mdi-content-save"
+              variant="text"
+              v-bind="props"
+              color="success"
+              :disabled="!isChanged"
+            />
+          </template>
+        </v-tooltip>
 
-      <v-tooltip :text="$t('skill_info.delete_skill')" location="bottom">
-        <template v-slot:activator="{ props }">
-          <v-btn
-            icon="mdi-trash-can"
-            color="error"
-            variant="text"
-            v-bind="props"
-            @click="$emit('delete-skill')"
-          />
-        </template>
-      </v-tooltip>
+        <v-tooltip :text="$t('skill_info.delete_skill')" location="bottom">
+          <template v-slot:activator="{ props }">
+            <v-btn
+              icon="mdi-trash-can"
+              color="error"
+              variant="text"
+              v-bind="props"
+              @click="$emit('delete-skill')"
+            />
+          </template>
+        </v-tooltip>
+      </template>
     </v-card-title>
     <v-divider />
     <v-card-text>
@@ -119,6 +121,7 @@
 <script setup lang="ts">
 const skill = defineModel<any>("skill");
 defineEmits(["delete-skill"]);
+const isAdmin = useIsAdmin();
 
 const originalSkill = ref<any>(null);
 

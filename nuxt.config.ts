@@ -1,5 +1,6 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 import vuetify, { transformAssetUrls } from "vite-plugin-vuetify";
+
 export default defineNuxtConfig({
   app: {
     head: {
@@ -55,6 +56,7 @@ export default defineNuxtConfig({
   ssr: false,
 
   runtimeConfig: {
+    skillMapAdminScope: "",
     public: {
       userLookup: {
         url: "",
@@ -63,6 +65,7 @@ export default defineNuxtConfig({
       },
       authDisabled: "",
       authOidcIdentifierField: "",
+      skillMapAdminRole: "",
       apiBase: "/api",
       developer: "",
       developerHomepage: "",

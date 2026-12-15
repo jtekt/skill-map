@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(node:*)",
+      "Bash(python -c \"import json,sys; p=json.load\\(sys.stdin\\); print\\('top-level jose:', p['version']\\)\")",
+      "Bash(python -c \"import json,sys; p=json.load\\(sys.stdin\\); print\\('nuxt-auth-utils nested jose:', p['version']\\)\")"
+    ]
+  }
+}

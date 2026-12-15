@@ -1,6 +1,5 @@
 export function useUserLookup() {
   const config = useRuntimeConfig();
-  const { session } = useUserSession();
   const { isAnonymousId } = useAuthIdentifier();
 
   const lookupUrl = config.public.userLookup.url as string | undefined;
@@ -11,37 +10,9 @@ export function useUserLookup() {
     | string
     | undefined;
 
-  const isServer = import.meta.server;
-
   const shouldLookup = computed(() =>
     Boolean(lookupUrl && identifierField && displayNameField),
   );
-
-  const isObject = (val: any) =>
-    val !== null && typeof val === "object" && !Array.isArray(val);
-
-  const extractUsers = (data: any, identifier: string): any[] => {
-    const results: any[] = [];
-
-    const search = (value: any) => {
-      if (!value) return;
-
-      if (Array.isArray(value)) {
-        value.forEach((v) => search(v));
-        return;
-      }
-
-      if (isObject(value)) {
-        if (Object.prototype.hasOwnProperty.call(value, identifier)) {
-          results.push(value);
-        }
-        Object.values(value).forEach((v) => search(v));
-      }
-    };
-
-    search(data);
-    return results;
-  };
 
   const fetchUsers = async (
     ids: string[],
@@ -51,54 +22,28 @@ export function useUserLookup() {
     if (!shouldLookup.value)
       return ids.map((id) => ({ user_id: id, display_name: id }));
 
-    // 2. During SSR: DO NOT HIT EXTERNAL APIs
-    if (isServer) {
-      return ids.map((id) => ({
-        user_id: id,
-        display_name: id,
-      }));
+    // Anonymous IDs are not real user accounts — skip lookup for them.
+    const realIds = ids.filter((id) => !isAnonymousId(id));
+
+    let lookupMap: Record<string, string> = {};
+    if (realIds.length > 0) {
+      try {
+        const result = await $fetch<{ user_id: string; display_name: string }[]>(
+          "/api/users/lookup",
+          { query: { ids: realIds } },
+        );
+        lookupMap = Object.fromEntries(
+          result.map((r) => [r.user_id, r.display_name]),
+        );
+      } catch (err) {
+        console.error("User lookup failed:", err);
+      }
     }
 
-    try {
-      const response: any = await $fetch(lookupUrl!, {
-        method: "GET",
-        query: {
-          [identifierField as string]: ids,
-        },
-        headers: {
-          Authorization: `Bearer ${session.value?.tokens?.access_token || ""}`,
-        },
-      });
-
-      const rawUsers = extractUsers(response, identifierField!);
-
-      return ids.map((id) => {
-        // Skip lookup: anonymous IDs get fallback display
-        if (isAnonymousId(id)) {
-          return {
-            user_id: id,
-            display_name: id, // show anon_xxx as display name
-          };
-        }
-        const match = rawUsers.find((u) => String(u[identifierField!]) === id);
-        const display =
-          match?.[displayNameField as string] ??
-          match?.[identifierField as string] ??
-          id;
-
-        return {
-          user_id: id,
-          display_name: String(display),
-        };
-      });
-    } catch (err) {
-      console.error("User lookup failed:", err);
-
-      return ids.map((id) => ({
-        user_id: id,
-        display_name: id,
-      }));
-    }
+    return ids.map((id) => ({
+      user_id: id,
+      display_name: lookupMap[id] ?? id,
+    }));
   };
 
   return {

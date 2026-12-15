@@ -7,6 +7,7 @@
       <v-spacer></v-spacer>
 
       <RelationshipAdd
+        v-if="isAdmin"
         :child-id="childId"
         :parent-id="parentId"
         :tooltip="tooltip"
@@ -58,6 +59,7 @@
         <!-- Remove -->
         <template v-slot:item.remove="{ item }">
           <v-btn
+            v-if="isAdmin"
             icon="mdi-close"
             @click="deleteRelationship(item)"
             variant="flat"
@@ -83,6 +85,7 @@ const props = defineProps<{
   tableStyle?: any;
 }>();
 const { t } = useLocale();
+const isAdmin = useIsAdmin();
 const skills = ref<any[]>([...props.items]);
 const count = ref(props.totalItemCount);
 const loading = ref(false);
