@@ -50,7 +50,7 @@
     </v-container>
 
     <template v-slot:actions v-if="!loading">
-      <div v-if="!route.params.user_id">
+      <div v-if="!route.params.user_id && isAdmin">
         <v-tooltip :text="$t('add_new_skill')" location="right">
           <template v-slot:activator="{ props }">
             <SkillForm
@@ -74,6 +74,7 @@
 import { useToast } from "@jtekt/vue-feedback-kit";
 const toast = useToast();
 const route = useRoute();
+const isAdmin = useIsAdmin();
 const emit = defineEmits(["skill-added"]);
 defineProps<{
   loading: boolean;

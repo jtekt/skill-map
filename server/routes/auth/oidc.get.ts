@@ -1,5 +1,24 @@
-// Evaluated at server startup — determines the OIDC scope list for the lifetime
-// of the process. The optional admin scope is only requested when BOTH env vars
+// resource_access is present in the access token but not in UserInfo.
+// The access token was issued and validated by Keycloak's token endpoint,
+// so its claims are trustworthy within this callback.
+function getClientRoles(accessToken: string, clientId: string): string[] {
+  if (!clientId) return [];
+  try {
+    const [, payloadB64] = accessToken.split(".");
+    if (!payloadB64) return [];
+    const payload = JSON.parse(
+      Buffer.from(payloadB64, "base64url").toString("utf-8"),
+    );
+    const roles = payload?.resource_access?.[clientId]?.roles;
+    if (Array.isArray(roles)) return roles.filter((r) => typeof r === "string");
+    if (typeof roles === "string") return [roles];
+    return [];
+  } catch {
+    return [];
+  }
+}
+
+// The optional admin scope is only requested when BOTH env vars
 // are non-empty, which is the same condition that activates admin enforcement.
 const _startupAdminRole = process.env.NUXT_PUBLIC_SKILL_MAP_ADMIN_ROLE?.trim();
 const _startupAdminScope = process.env.NUXT_SKILL_MAP_ADMIN_SCOPE?.trim();
@@ -14,24 +33,17 @@ export default defineOAuthOidcEventHandler({
   async onSuccess(event, data) {
     const {
       user,
-      tokens: { refresh_token, expires_in },
+      tokens: { access_token, refresh_token, expires_in },
     } = data;
-    console.log("logged in user", user, oidcScope);
 
     const config = useRuntimeConfig(event);
     const adminRole = config.public.skillMapAdminRole?.trim();
     const adminScope = config.skillMapAdminScope?.trim();
 
     let isAdmin = false;
-    if (adminRole && adminScope) {
+    if (adminRole && adminScope && access_token) {
       const clientId = ((config as any).oauth?.oidc?.clientId as string) || "";
-      const roles = (user as any).resource_access?.[clientId]?.roles;
-      const rolesArray: string[] = Array.isArray(roles)
-        ? roles
-        : typeof roles === "string"
-          ? [roles]
-          : [];
-      isAdmin = rolesArray.includes(adminRole);
+      isAdmin = getClientRoles(access_token, clientId).includes(adminRole);
     }
 
     const sessionUser = {
@@ -45,6 +57,7 @@ export default defineOAuthOidcEventHandler({
       isAdmin,
     };
 
+    console.log("sessionUser", sessionUser);
     await setUserSession(event, {
       user: sessionUser,
       tokens: {

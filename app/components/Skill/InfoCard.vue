@@ -58,7 +58,8 @@
           <v-text-field
             v-model="skill.image"
             :label="$t('skill_table.logo')"
-            clearable
+            :clearable="isAdmin"
+            :readonly="!isAdmin"
             hide-details
             class="mt-1"
           />
@@ -71,7 +72,8 @@
             v-model="skill.name"
             :label="$t('skill_table.name')"
             class="mb-3"
-            clearable
+            :clearable="isAdmin"
+            :readonly="!isAdmin"
           />
 
           <!-- Description -->
@@ -81,7 +83,8 @@
             rows="3"
             auto-grow
             class="mb-4"
-            clearable
+            :clearable="isAdmin"
+            :readonly="!isAdmin"
           />
 
           <!-- CONTROL PANEL -->
@@ -95,6 +98,7 @@
                 color="primary"
                 inset
                 hide-details
+                :readonly="!isAdmin"
               />
             </v-col>
 
@@ -110,6 +114,7 @@
                 track-color="grey"
                 thumb-label="always"
                 hide-details
+                :readonly="!isAdmin"
               />
             </v-col>
           </v-row>

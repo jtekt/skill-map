@@ -58,7 +58,7 @@
           />
         </div>
 
-        <div key="add-skill" style="display: inline-block">
+        <div v-if="isAdmin" key="add-skill" style="display: inline-block">
           <SkillForm
             key="add"
             :dialog-data="{
@@ -91,6 +91,7 @@ import * as d3 from "d3";
 import { useLocale } from "vuetify";
 const emit = defineEmits(["skill-added"]);
 const { t } = useLocale();
+const isAdmin = useIsAdmin();
 let isDestroyed = false;
 const props = defineProps<{
   nodes?: any[];
